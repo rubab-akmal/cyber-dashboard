@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Cyber Threat Intelligence Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
+            },
+            boxShadow: {
+              glow: '0 0 0 1px rgba(255,140,0,0.22), 0 30px 80px rgba(255,140,0,0.08)',
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body { background-color: #030407; }
+      .dashboard-bg::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at 20% 20%, rgba(255,140,0,0.12), transparent 18%),
+                    radial-gradient(circle at 80% 15%, rgba(255,140,0,0.08), transparent 24%),
+                    linear-gradient(180deg, rgba(255,255,255,0.03), transparent 35%, rgba(0,0,0,0.6));
+        pointer-events: none;
+      }
+      .data-grid > * { min-height: 220px; }
+      .map-dot { animation: ping 2.2s cubic-bezier(.45,.05,.55,.95) infinite; }
+      @keyframes ping { 0% { transform: scale(0.85); opacity: .9; } 50% { transform: scale(1.15); opacity: .35; } 100% { transform: scale(0.85); opacity: .9; } }
+      ::-webkit-scrollbar { width: 10px; }
+      ::-webkit-scrollbar-thumb { background: rgba(255,140,0,0.25); border-radius: 999px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+    </style>
+  </head>
+
+  <body class="dashboard-bg min-h-screen text-white font-display">
+    <main class="mx-auto w-full max-w-7xl px-6 py-8">
+      <header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-3 rounded-full border border-orange-400/20 bg-orange-500/10 px-4 py-2 text-xs uppercase tracking-[0.24em] text-orange-200/90">Cyber Threat Intelligence</div>
+          <div class="space-y-2">
+            <h1 class="text-4xl font-semibold tracking-tight text-orange-200">Threat Intelligence Command Center</h1>
+            <p class="max-w-2xl text-sm text-white/70">Professional BSIT dashboard with a world attack map, active firewall logs, and a dynamic vulnerability scanner in a black and neon orange theme.</p>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div class="rounded-[2rem] border border-orange-500/15 bg-white/5 p-5 shadow-glow backdrop-blur-sm">
+            <p class="text-xs uppercase tracking-[0.24em] text-white/50">Analyst</p>
+            <p class="mt-3 text-2xl font-semibold text-white">Rubab Akmal</p>
+          </div>
+          <div class="rounded-[2rem] border border-orange-500/15 bg-white/5 p-5 shadow-glow backdrop-blur-sm">
+            <p class="text-xs uppercase tracking-[0.24em] text-white/50">Dashboard status</p>
+            <p class="mt-3 text-2xl font-semibold text-orange-200" id="statusBadge">Operational</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="mt-8 grid gap-4 md:grid-cols-3">
+        <article class="rounded-[2rem] border border-orange-500/10 bg-[#090b10]/80 p-6 shadow-glow">
+          <p class="text-xs uppercase tracking-[0.2em] text-white/50">Threat level</p>
+          <p class="mt-3 text-3xl font-semibold text-orange-200">High</p>
+          <p class="mt-3 text-sm text-white/65">Multiple attack vectors detected across global perimeter sensors.</p>
+        </article>
+        <article class="rounded-[2rem] border border-orange-500/10 bg-[#090b10]/80 p-6 shadow-glow">
+          <p class="text-xs uppercase tracking-[0.2em] text-white/50">Live alerts</p>
+          <p class="mt-3 text-3xl font-semibold text-white" id="alertCount">128</p>
+          <p class="mt-3 text-sm text-white/65">Firewall and IDS events streaming in real time.</p>
+        </article>
+        <article class="rounded-[2rem] border border-orange-500/10 bg-[#090b10]/80 p-6 shadow-glow">
+          <p class="text-xs uppercase tracking-[0.2em] text-white/50">Scanner</p>
+          <p class="mt-3 text-3xl font-semibold text-white" id="scanHeadline">Detecting</p>
+          <p class="mt-3 text-sm text-white/65">Vulnerability sweep in progress across critical assets.</p>
+        </article>
+      </section>
+
+      <section class="mt-8 grid gap-5 lg:grid-cols-12 data-grid">
+        <div class="lg:col-span-7 rounded-[2rem] border border-orange-500/15 bg-[#081013]/80 p-6 shadow-glow">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-[0.2em] text-white/50">World Attack Map</p>
+              <h2 class="mt-2 text-3xl font-semibold text-orange-200">Global threat vectors</h2>
+            </div>
+            <span class="inline-flex items-center rounded-full bg-orange-500/15 px-3 py-1 text-xs uppercase text-orange-200/90">Live analytics</span>
+          </div>
+
+          <div class="relative mt-6 overflow-hidden rounded-[1.75rem] border border-orange-500/10 bg-[#0c1018]/80 p-5">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,140,0,0.15),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(255,140,0,0.1),transparent_20%)] pointer-events-none"></div>
+            <div class="relative h-[380px] rounded-[1.5rem] bg-[#06080f]/95 p-6">
+              <svg viewBox="0 0 960 520" class="h-full w-full">
+                <defs>
+                  <linearGradient id="attackLine" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff9c2f" stop-opacity="0.85" />
+                    <stop offset="100%" stop-color="#ff541f" stop-opacity="0.3" />
+                  </linearGradient>
+                  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                    <feMerge>
+                      <feMergeNode in="coloredBlur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <path d="M120 160 C220 40 420 40 520 160" fill="none" stroke="rgba(255,140,0,0.2)" stroke-width="2" stroke-dasharray="8 10" />
+                <path d="M180 420 C260 320 420 320 520 420" fill="none" stroke="rgba(255,140,0,0.16)" stroke-width="2" stroke-dasharray="8 10" />
+                <path d="M580 120 C700 60 820 140 880 220" fill="none" stroke="rgba(255,140,0,0.14)" stroke-width="2" stroke-dasharray="8 10" />
+                <path d="M520 260 C600 200 680 260 760 210" fill="none" stroke="rgba(255,140,0,0.1)" stroke-width="2" stroke-dasharray="8 10" />
+                <circle cx="520" cy="130" r="16" fill="#ff7a11" filter="url(#glow)" class="map-dot" />
+                <circle cx="190" cy="175" r="14" fill="#ff8d2b" />
+                <circle cx="780" cy="230" r="12" fill="#ff9f4f" />
+                <circle cx="320" cy="410" r="13" fill="#ff8b29" />
+                <circle cx="650" cy="340" r="11" fill="#ffb16f" />
+                <line x1="520" y1="130" x2="780" y2="230" stroke="url(#attackLine)" stroke-width="2" opacity="0.9" />
+                <line x1="520" y1="130" x2="320" y2="410" stroke="url(#attackLine)" stroke-width="2" opacity="0.8" />
+                <line x1="520" y1="130" x2="190" y2="175" stroke="url(#attackLine)" stroke-width="2" opacity="0.75" />
+                <line x1="520" y1="130" x2="650" y2="340" stroke="url(#attackLine)" stroke-width="2" opacity="0.7" />
+              </svg>
+            </div>
+
+            <div class="mt-6 grid gap-3 sm:grid-cols-3">
+              <div class="rounded-[1.5rem] border border-orange-500/10 bg-white/5 p-4">
+                <p class="text-xs uppercase tracking-[0.18em] text-white/50">Primary hotspot</p>
+                <p class="mt-2 text-lg font-semibold text-white">EMEA intrusion</p>
+              </div>
+              <div class="rounded-[1.5rem] border border-orange-500/10 bg-white/5 p-4">
+                <p class="text-xs uppercase tracking-[0.18em] text-white/50">Vector</p>
+                <p class="mt-2 text-lg font-semibold text-orange-200">SSH brute-force</p>
+              </div>
+              <div class="rounded-[1.5rem] border border-orange-500/10 bg-white/5 p-4">
+                <p class="text-xs uppercase tracking-[0.18em] text-white/50">Urgency</p>
+                <p class="mt-2 text-lg font-semibold text-orange-200">Critical</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <section class="rounded-[2rem] border border-orange-500/15 bg-[#081013]/80 p-6 shadow-glow">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-white/50">Live Firewall Logs</p>
+                <h2 class="mt-2 text-3xl font-semibold text-orange-200">Firewall activity stream</h2>
+              </div>
+              <span class="rounded-full bg-orange-500/15 px-3 py-1 text-xs uppercase text-orange-200/90">Live</span>
+            </div>
+
+            <div class="mt-6 overflow-hidden rounded-[1.75rem] border border-orange-500/10 bg-[#0b111a]/90">
+              <div id="firewallLogContainer" class="max-h-[360px] overflow-y-auto px-5 py-5 text-[12px] leading-6 text-white/75 font-mono space-y-3">
+                <div class="text-orange-200/90">[12:00:01] 203.45.78.12 → 10.0.0.25 ALLOW tcp/443</div>
+                <div class="text-white/70">[12:00:03] 148.76.22.97 → 10.0.1.9 DROP udp/161</div>
+                <div class="text-orange-200/90">[12:00:05] 91.198.174.192 → 10.0.2.77 ALERT sql-injection</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-[2rem] border border-orange-500/15 bg-[#081013]/80 p-6 shadow-glow">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-[0.2em] text-white/50">Vulnerability Scanner</p>
+                <h2 class="mt-2 text-3xl font-semibold text-orange-200">Quick scan progress</h2>
+              </div>
+              <span id="scannerState" class="rounded-full bg-orange-500/15 px-3 py-1 text-xs uppercase text-orange-200/90">In progress</span>
+            </div>
+
+            <div class="mt-6 space-y-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-sm text-white/60">
+                  <span>Completion</span>
+                  <span id="scannerPercent">0%</span>
+                </div>
+                <div class="h-4 overflow-hidden rounded-full bg-white/10">
+                  <div id="scannerBar" class="h-full rounded-full bg-gradient-to-r from-orange-500 via-orange-400 to-[#ffbe7a] transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="grid gap-3 sm:grid-cols-2">
+                <article class="rounded-[1.5rem] border border-orange-500/10 bg-white/5 p-4">
+                  <p class="text-xs uppercase tracking-[0.18em] text-white/50">Current task</p>
+                  <p id="scannerTask" class="mt-2 text-lg font-semibold text-white">Analyzing host 10.0.1.12</p>
+                </article>
+                <article class="rounded-[1.5rem] border border-orange-500/10 bg-white/5 p-4">
+                  <p class="text-xs uppercase tracking-[0.18em] text-white/50">Issues found</p>
+                  <p id="issueCount" class="mt-2 text-lg font-semibold text-orange-200">0</p>
+                </article>
+              </div>
+
+              <div id="scanNotes" class="rounded-[1.5rem] border border-orange-500/10 bg-white/5 p-4 text-sm text-white/70">
+                <p class="font-semibold text-white">Latest findings</p>
+                <p>Initializing asset inventory. Results will appear here as the scan progresses.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="mt-10 rounded-[2rem] border border-orange-500/10 bg-[#081013]/80 p-6 text-sm text-white/70 shadow-glow">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="text-white/80">Cyber Threat Intelligence Dashboard</p>
+            <p class="mt-1 text-orange-200">Analyst: Rubab Akmal</p>
+          </div>
+          <p class="text-white/50">Professional BSIT project presentation layout</p>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      const logContainer = document.getElementById('firewallLogContainer');
+      const scannerBar = document.getElementById('scannerBar');
+      const scannerPercent = document.getElementById('scannerPercent');
+      const scannerTask = document.getElementById('scannerTask');
+      const scannerState = document.getElementById('scannerState');
+      const issueCount = document.getElementById('issueCount');
+      const scanNotes = document.getElementById('scanNotes');
+      const dashboardTime = document.getElementById('dashboardTime');
+      const dashboardDate = document.getElementById('dashboardDate');
+      const scanHeadline = document.getElementById('scanHeadline');
+      const alertCount = document.getElementById('alertCount');
+      const statusBadge = document.getElementById('statusBadge');
+
+      const firewallEvents = [
+        { text: 'DROP tcp/22 from 198.51.100.14 to 10.0.0.12', style: 'text-orange-200/90' },
+        { text: 'ALLOW udp/5060 from 203.0.113.52 to 10.0.1.45', style: 'text-white/70' },
+        { text: 'ALERT xss attempt from 45.33.32.11 to 10.0.2.30', style: 'text-orange-200/90' },
+        { text: 'BLOCK ssh brute force from 142.251.35.208', style: 'text-orange-200/90' },
+        { text: 'PASS https from 156.232.12.77 to 10.0.3.18', style: 'text-white/70' },
+        { text: 'DETECT possible sql injection from 91.121.74.29', style: 'text-orange-200/90' }
+      ];
+
+      const scanTasks = [
+        'Identifying exposed SSH endpoints',
+        'Verifying web application headers',
+        'Scanning database services for weak auth',
+        'Checking patch status on Linux hosts',
+        'Validating firewall rule hygiene',
+        'Inspecting remote access gateways'
+      ];
+
+      const findings = [
+        'CVE-2023-48262 found on host 10.0.1.12',
+        'Weak TLS configuration on web portal',
+        'Unpatched critical package on 10.0.0.76',
+        'Open RDP port detected on DMZ host',
+        'Missing MFA enforcement on admin console'
+      ];
+
+      let scanProgress = 0;
+      let totalAlerts = 128;
+
+      function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function formatDate(date) {
+        return date.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+      }
+
+      function addFirewallEntry() {
+        const event = firewallEvents[Math.floor(Math.random() * firewallEvents.length)];
+        const timestamp = formatTime(new Date());
+        const entry = document.createElement('div');
+        entry.className = `${event.style} font-mono text-[11px]`;
+        entry.textContent = `[${timestamp}] ${event.text}`;
+        logContainer.prepend(entry);
+        if (logContainer.children.length > 18) logContainer.removeChild(logContainer.lastChild);
+
+        totalAlerts += Math.floor(Math.random() * 2);
+        alertCount.textContent = totalAlerts;
+      }
+
+      function updateScanner() {
+        if (scanProgress >= 100) return;
+        scanProgress += Math.ceil(Math.random() * 5);
+        scanProgress = Math.min(100, scanProgress);
+        scannerBar.style.width = `${scanProgress}%`;
+        scannerPercent.textContent = `${scanProgress}%`;
+        scanHeadline.textContent = scanProgress < 100 ? 'Detecting' : 'Complete';
+        scannerTask.textContent = scanTasks[Math.floor(Math.random() * scanTasks.length)];
+
+        const issues = Math.min(4, Math.floor(scanProgress / 24));
+        issueCount.textContent = String(issues);
+
+        if (scanProgress === 100) {
+          scannerState.textContent = 'Complete';
+          scannerState.classList.remove('bg-orange-500/15');
+          scannerState.classList.add('bg-emerald-500/15');
+          scanNotes.innerHTML = `<p class="font-semibold text-white">Latest findings</p><p>${findings[0]}</p><p>${findings[1]}</p><p>${findings[2]}</p>`;
+        } else {
+          const messageIndex = Math.floor(Math.random() * findings.length);
+          scanNotes.innerHTML = `<p class="font-semibold text-white">Latest findings</p><p>${findings[messageIndex]}</p>`;
+        }
+      }
+
+      function refreshTime() {
+        const now = new Date();
+        dashboardTime.textContent = formatTime(now);
+        dashboardDate.textContent = formatDate(now);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        refreshTime();
+        addFirewallEntry();
+        updateScanner();
+
+        setInterval(refreshTime, 1000);
+        setInterval(addFirewallEntry, 1600);
+        setInterval(updateScanner, 2200);
+      });
+    </script>
+  </body>
+</html>
